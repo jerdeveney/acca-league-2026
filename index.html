@@ -145,8 +145,8 @@
           <button id="play-btn" onclick="togglePlay()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 text-xs font-bold transition">
             ▶ Replay
           </button>
-          <input id="week-slider" type="range" min="1" max="19" value="19" oninput="onSliderChange(this.value)" class="w-full accent-emerald-500 cursor-pointer" />
-          <span id="slider-label" class="text-xs font-mono-num text-slate-300 whitespace-nowrap w-28 text-right">Through Wk 19</span>
+          <input id="week-slider" type="range" min="0" max="19" value="19" oninput="onSliderChange(this.value)" class="w-full accent-emerald-500 cursor-pointer" />
+          <span id="slider-label" class="text-xs font-mono-num text-slate-300 whitespace-nowrap w-28 text-right">Wk 19 (5-Dec)</span>
         </div>
 
         <div class="h-72 sm:h-80 w-full">
@@ -658,7 +658,7 @@
     }
 
     // =========================================================================
-    // PROGRESSION CHART & TIMELINE SCRUBBER
+    // PROGRESSION CHART & SMOOTH TIMELINE REPLAY
     // =========================================================================
     function renderPlayerToggles() {
       document.getElementById("player-toggles").innerHTML = LEAGUE_DATA.players.map(p => {
@@ -682,14 +682,18 @@
         visiblePlayers.add(name);
       }
       renderPlayerToggles();
-      updateChart();
+      updateChart(true);
     }
 
     function onSliderChange(val) {
       currentSliderWeek = Number(val);
-      const wkObj = LEAGUE_DATA.weeks.find(w => w.week === currentSliderWeek);
-      document.getElementById("slider-label").textContent = `Wk ${currentSliderWeek} (${wkObj ? wkObj.date : ""})`;
-      updateChart();
+      if (currentSliderWeek === 0) {
+        document.getElementById("slider-label").textContent = "Pre-Season";
+      } else {
+        const wkObj = LEAGUE_DATA.weeks.find(w => w.week === currentSliderWeek);
+        document.getElementById("slider-label").textContent = `Wk ${currentSliderWeek} (${wkObj ? wkObj.date : ""})`;
+      }
+      updateChart(false);
     }
 
     function togglePlay() {
@@ -700,10 +704,11 @@
         btn.textContent = "▶ Replay";
         return;
       }
-      let step = 1;
+      let step = 0;
       btn.textContent = "⏸ Pause";
       document.getElementById("week-slider").value = step;
       onSliderChange(step);
+
       playInterval = setInterval(() => {
         step++;
         if (step > LEAGUE_DATA.weeks.length) {
@@ -714,25 +719,47 @@
         }
         document.getElementById("week-slider").value = step;
         onSliderChange(step);
-      }, 450);
+      }, 360);
     }
 
-    function updateChart() {
-      const stats = computeStats();
-      const labels = ["Pre", ...LEAGUE_DATA.weeks.slice(0, currentSliderWeek).map(w => w.date)];
-
-      const datasets = stats
+    function buildChartDatasets(stats) {
+      const totalPoints = LEAGUE_DATA.weeks.length + 1;
+      return stats
         .filter(p => visiblePlayers.has(p.name))
-        .map(p => ({
-          label: p.name,
-          data: p.history.slice(0, currentSliderWeek + 1),
-          borderColor: p.color,
-          backgroundColor: p.color,
-          borderWidth: 2.5,
-          pointRadius: 3,
-          pointHoverRadius: 5,
-          tension: 0.22
-        }));
+        .map(p => {
+          const paddedData = p.history.map((val, idx) => (idx <= currentSliderWeek ? val : null));
+          const radii = p.history.map((_, idx) => {
+            if (idx > currentSliderWeek) return 0;
+            return idx === currentSliderWeek ? 5.5 : 2.5;
+          });
+          return {
+            label: p.name,
+            data: paddedData,
+            borderColor: p.color,
+            backgroundColor: p.color,
+            borderWidth: 2.5,
+            pointRadius: radii,
+            pointHoverRadius: 6,
+            tension: 0.22,
+            spanGaps: false
+          };
+        });
+    }
+
+    function updateChart(rebuild = false) {
+      const stats = computeStats();
+      const labels = ["Pre", ...LEAGUE_DATA.weeks.map(w => w.date)];
+      const datasets = buildChartDatasets(stats);
+
+      const allVals = stats.flatMap(p => p.history);
+      const yMin = Math.min(...allVals) - 1;
+      const yMax = Math.max(...allVals) + 1;
+
+      if (chartInstance && !rebuild) {
+        chartInstance.data.datasets = datasets;
+        chartInstance.update("none");
+        return;
+      }
 
       const ctx = document.getElementById("progressionChart").getContext("2d");
       if (chartInstance) chartInstance.destroy();
@@ -743,15 +770,20 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: { duration: 250 },
           interaction: { mode: "index", intersect: false },
           plugins: {
             legend: { display: false },
             tooltip: {
+              filter: item => item.parsed.y !== null,
               backgroundColor: "#0f172a",
               borderColor: "#334155",
               borderWidth: 1,
               titleColor: "#f8fafc",
-              bodyColor: "#cbd5e1"
+              bodyColor: "#cbd5e1",
+              callbacks: {
+                label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y > 0 ? "+" + ctx.parsed.y : ctx.parsed.y}`
+              }
             }
           },
           scales: {
@@ -760,6 +792,8 @@
               ticks: { color: "#94a3b8", font: { size: 11 } }
             },
             y: {
+              min: yMin,
+              max: yMax,
               grid: {
                 color: ctx => ctx.tick.value === 0 ? "rgba(148, 163, 184, 0.5)" : "rgba(51, 65, 85, 0.25)",
                 lineWidth: ctx => ctx.tick.value === 0 ? 1.5 : 1
@@ -976,7 +1010,7 @@
     renderKPIs();
     renderStandingsTable();
     renderPlayerToggles();
-    updateChart();
+    updateChart(true);
     populateWeekSelect();
     renderWeeklyCards();
     renderOddsBrackets();
