@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACCA League — 2026/27 Season</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b1116;
+      color: #e2e8f0;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .glass-card {
+      background: rgba(17, 25, 33, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.55);
+      backdrop-filter: blur(10px);
+    }
+    .tab-active {
+      background-color: #10b981;
+      color: #06281e;
+      font-weight: 700;
+    }
+    .tab-inactive {
+      color: #94a3b8;
+    }
+    .tab-inactive:hover {
+      color: #f8fafc;
+      background-color: rgba(30, 41, 59, 0.7);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800/90 bg-[#0d151c]/95 sticky top-0 z-30 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-slate-950 font-extrabold text-lg shadow-lg shadow-emerald-500/20">
+          ⚽
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">ACCA League</h1>
+            <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              2026/27
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">6-Player Weekly Accumulator Tracker · Aug – Dec 2026</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <span class="px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/70 text-slate-300 font-medium">
+          Updated: <strong class="text-emerald-400">Week 19 (5 Dec)</strong>
+        </span>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-3">
+      <nav class="flex gap-1.5 overflow-x-auto no-scrollbar" role="tablist">
+        <button id="tab-btn-standings" onclick="switchTab('standings')" class="tab-active px-4 py-2 rounded-lg text-sm transition whitespace-nowrap">
+          Standings & Progression
+        </button>
+        <button id="tab-btn-weekly" onclick="switchTab('weekly')" class="tab-inactive px-4 py-2 rounded-lg text-sm font-medium transition whitespace-nowrap">
+          Weekly Results Archive
+        </button>
+        <button id="tab-btn-trends" onclick="switchTab('trends')" class="tab-inactive px-4 py-2 rounded-lg text-sm font-medium transition whitespace-nowrap">
+          Club & Odds Analytics
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- KPI Strip -->
+    <section id="kpi-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></section>
+
+    <!-- TAB 1: STANDINGS & PROGRESSION -->
+    <section id="view-standings" class="space-y-6">
+      <!-- Standings Table Card -->
+      <div class="glass-card rounded-2xl overflow-hidden shadow-xl">
+        <div class="px-5 py-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">League Standings</h2>
+            <p class="text-xs text-slate-400">Ranked by Net Score (+1 Win / -1 Loss), then Winner Odds Sum. Click headers to sort.</p>
+          </div>
+          <div class="text-xs text-slate-400">
+            19 Rounds Logged · <span class="text-slate-300">Paul skipped Wk 14</span>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800/90 text-[11px] uppercase tracking-wider text-slate-400 bg-slate-900/50">
+                <th class="py-3 px-4">Pos</th>
+                <th class="py-3 px-4 cursor-pointer hover:text-white" onclick="sortStandings('name')">Player</th>
+                <th class="py-3 px-3 text-center cursor-pointer hover:text-white" onclick="sortStandings('played')">P</th>
+                <th class="py-3 px-3 text-center cursor-pointer hover:text-white" onclick="sortStandings('w')">W</th>
+                <th class="py-3 px-3 text-center cursor-pointer hover:text-white" onclick="sortStandings('l')">L</th>
+                <th class="py-3 px-3 text-center cursor-pointer hover:text-white" onclick="sortStandings('winPct')">Win %</th>
+                <th class="py-3 px-4 text-center cursor-pointer hover:text-white" onclick="sortStandings('net')">Net ▾</th>
+                <th class="py-3 px-4 text-right cursor-pointer hover:text-white" onclick="sortStandings('winOddsSum')">Win Odds Sum</th>
+                <th class="py-3 px-4 text-right cursor-pointer hover:text-white" onclick="sortStandings('avgOdds')">Avg Odds</th>
+                <th class="py-3 px-4 text-right hidden md:table-cell">Last 5</th>
+              </tr>
+            </thead>
+            <tbody id="standings-tbody" class="divide-y divide-slate-800/60 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Season Progression Chart Card -->
+      <div class="glass-card rounded-2xl p-5 shadow-xl space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Season Net Progression (Pre-Season → Week 19)</h2>
+            <p class="text-xs text-slate-400">Click player badges to isolate trajectories or scrub the timeline slider.</p>
+          </div>
+          <div id="player-toggles" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Timeline Scrubber -->
+        <div class="flex items-center gap-3 bg-slate-900/70 px-3.5 py-2.5 rounded-xl border border-slate-800">
+          <button id="play-btn" onclick="togglePlay()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 text-xs font-bold transition">
+            ▶ Replay
+          </button>
+          <input id="week-slider" type="range" min="1" max="19" value="19" oninput="onSliderChange(this.value)" class="w-full accent-emerald-500 cursor-pointer" />
+          <span id="slider-label" class="text-xs font-mono-num text-slate-300 whitespace-nowrap w-28 text-right">Through Wk 19</span>
+        </div>
+
+        <div class="h-72 sm:h-80 w-full">
+          <canvas id="progressionChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: WEEKLY RESULTS ARCHIVE -->
+    <section id="view-weekly" class="hidden space-y-5">
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Weekly Picks & Outcomes</h2>
+            <p class="text-xs text-slate-400">Filter by month or jump straight to any matchweek.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex rounded-lg bg-slate-900 p-1 border border-slate-800 text-xs" id="month-filters">
+              <button onclick="setMonthFilter('ALL')" data-month="ALL" class="month-btn px-2.5 py-1 rounded-md bg-emerald-500 text-slate-950 font-bold">All</button>
+              <button onclick="setMonthFilter('Aug')" data-month="Aug" class="month-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white">Aug</button>
+              <button onclick="setMonthFilter('Sep')" data-month="Sep" class="month-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white">Sep</button>
+              <button onclick="setMonthFilter('Oct')" data-month="Oct" class="month-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white">Oct</button>
+              <button onclick="setMonthFilter('Nov')" data-month="Nov" class="month-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white">Nov</button>
+              <button onclick="setMonthFilter('Dec')" data-month="Dec" class="month-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white">Dec</button>
+            </div>
+            <select id="week-select" onchange="selectWeek(this.value)" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:border-emerald-500">
+              <option value="ALL">Show All Matching Weeks</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="weekly-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 3: CLUB & ODDS ANALYTICS -->
+    <section id="view-trends" class="hidden space-y-6">
+      <!-- Odds Bracket Analysis -->
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">Odds Sweet-Spot Breakdown</h2>
+          <p class="text-xs text-slate-400">How the group performs across price brackets (profit-per-unit odds).</p>
+        </div>
+        <div id="odds-brackets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- Club Leaderboard -->
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Club & Nation Performance</h2>
+            <p class="text-xs text-slate-400">Cash cows vs. weekend wreckers across all 113 picks.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="club-search" type="text" placeholder="Search team or player..." oninput="renderClubTable()" class="bg-slate-900 border border-slate-700 text-xs text-white rounded-lg px-3 py-1.5 focus:outline-none focus:border-emerald-500" />
+            <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none bg-slate-900 border border-slate-800 px-2.5 py-1.5 rounded-lg">
+              <input id="multi-pick-only" type="checkbox" checked onchange="renderClubTable()" class="accent-emerald-500" />
+              <span>2+ Picks</span>
+            </label>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400 bg-slate-900/50">
+                <th class="py-3 px-4">Team</th>
+                <th class="py-3 px-3 text-center">Picks</th>
+                <th class="py-3 px-3 text-center">W</th>
+                <th class="py-3 px-3 text-center">L</th>
+                <th class="py-3 px-3 text-center">Hit %</th>
+                <th class="py-3 px-3 text-center">Net</th>
+                <th class="py-3 px-4">Backed By</th>
+              </tr>
+            </thead>
+            <tbody id="clubs-tbody" class="divide-y divide-slate-800/60 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-8 text-center text-xs text-slate-500">
+    ACCA League 2026/27 · Single-File Static App Ready for GitHub Pages
+  </footer>
+
+  <script>
+    // =========================================================================
+    // LEAGUE_DATA: Add future weeks to the bottom of `weeks` to update the site
+    // =========================================================================
+    const LEAGUE_DATA = {
+      season: "2026/27",
+      players: [
+        { name: "Johnny", color: "#10b981" },
+        { name: "Mark",   color: "#3b82f6" },
+        { name: "Jeremy", color: "#f59e0b" },
+        { name: "Craig",  color: "#a855f7" },
+        { name: "Paul",   color: "#ec4899" },
+        { name: "Phil",   color: "#06b6d4" }
+      ],
+      weeks: [
+        {
+          week: 1, date: "1-Aug", month: "Aug",
+          picks: [
+            { player: "Phil",   team: "Inverness",     odds: "3/4",   result: "Lost" },
+            { player: "Craig",  team: "Raith",         odds: "2/5",   result: "Lost" },
+            { player: "Johnny", team: "Ayr",           odds: "21/20", result: "Won"  },
+            { player: "Paul",   team: "Falkirk",       odds: "5/2",   result: "Lost" },
+            { player: "Mark",   team: "EK",            odds: "4/6",   result: "Won"  },
+            { player: "Jeremy", team: "Aberdeen",      odds: "2/1",   result: "Won"  }
+          ]
+        },
+        {
+          week: 2, date: "8-Aug", month: "Aug",
+          picks: [
+            { player: "Phil",   team: "West Ham",      odds: "4/11",  result: "Won"  },
+            { player: "Craig",  team: "Wimbledon",     odds: "13/20", result: "Lost" },
+            { player: "Johnny", team: "Hamilton",      odds: "6/10",  result: "Won"  },
+            { player: "Paul",   team: "St Mirren",     odds: "13/10", result: "Won"  },
+            { player: "Mark",   team: "Burnley",       odds: "4/11",  result: "Lost" },
+            { player: "Jeremy", team: "Stenhousemuir", odds: "10/11", result: "Won"  }
+          ]
+        },
+        {
+          week: 3, date: "15-Aug", month: "Aug",
+          picks: [
+            { player: "Phil",   team: "Norwich",       odds: "0.79",  result: "Won"  },
+            { player: "Craig",  team: "Bradford",      odds: "0.63",  result: "Won"  },
+            { player: "Johnny", team: "Celtic",        odds: "0.55",  result: "Won"  },
+            { player: "Paul",   team: "Dunfermline",   odds: "1.18",  result: "Lost" },
+            { player: "Mark",   team: "South Shields", odds: "0.55",  result: "Won"  },
+            { player: "Jeremy", team: "EK",            odds: "0.38",  result: "Won"  }
+          ]
+        },
+        {
+          week: 4, date: "22-Aug", month: "Aug",
+          picks: [
+            { player: "Phil",   team: "West Ham",      odds: "1/3",   result: "Lost" },
+            { player: "Craig",  team: "Leicester",     odds: "4/7",   result: "Lost" },
+            { player: "Johnny", team: "EK",            odds: "4/7",   result: "Lost" },
+            { player: "Paul",   team: "QP",            odds: "11/10", result: "Lost" },
+            { player: "Mark",   team: "Southampton",   odds: "4/7",   result: "Won"  },
+            { player: "Jeremy", team: "Spurs",         odds: "23/10", result: "Lost" }
+          ]
+        },
+        {
+          week: 5, date: "29-Aug", month: "Aug",
+          picks: [
+            { player: "Phil",   team: "Spurs",         odds: "0.56",  result: "Lost" },
+            { player: "Craig",  team: "Sheff Wed",     odds: "0.9",   result: "Won"  },
+            { player: "Johnny", team: "Livingstone",   odds: "1.07",  result: "Lost" },
+            { player: "Paul",   team: "Hamilton",      odds: "0.59",  result: "Won"  },
+            { player: "Mark",   team: "Hearts",        odds: "0.73",  result: "Won"  },
+            { player: "Jeremy", team: "Southampton",   odds: "1.02",  result: "Won"  }
+          ]
+        },
+        {
+          week: 6, date: "5-Sep", month: "Sep",
+          picks: [
+            { player: "Phil",   team: "Celtic",        odds: "0.5",   result: "Won"  },
+            { player: "Craig",  team: "Brentford",     odds: "0.79",  result: "Lost" },
+            { player: "Johnny", team: "Motherwell",    odds: "5.74",  result: "Lost" },
+            { player: "Paul",   team: "Partick",       odds: "0.56",  result: "Won"  },
+            { player: "Mark",   team: "Luton",         odds: "0.68",  result: "Lost" },
+            { player: "Jeremy", team: "Aberdeen",      odds: "0.79",  result: "Lost" }
+          ]
+        },
+        {
+          week: 7, date: "12-Sep", month: "Sep",
+          picks: [
+            { player: "Phil",   team: "Crystal Palace",odds: "11/10", result: "Lost" },
+            { player: "Craig",  team: "Middlesborough",odds: "4/5",   result: "Won"  },
+            { player: "Johnny", team: "Liverpool",     odds: "1/2",   result: "Lost" },
+            { player: "Paul",   team: "Aston Villa",   odds: "6/5",   result: "Lost" },
+            { player: "Mark",   team: "Sheff Wed",     odds: "4/6",   result: "Lost" },
+            { player: "Jeremy", team: "Spurs",         odds: "19/20", result: "Lost" }
+          ]
+        },
+        {
+          week: 8, date: "19-Sep", month: "Sep",
+          picks: [
+            { player: "Phil",   team: "Stuttgart",     odds: "2/7",   result: "Lost" },
+            { player: "Craig",  team: "QPR",           odds: "8/11",  result: "Lost" },
+            { player: "Johnny", team: "Stenhousemuir", odds: "17/20", result: "Won"  },
+            { player: "Paul",   team: "Partick",       odds: "10/11", result: "Lost" },
+            { player: "Mark",   team: "Barnet",        odds: "6/10",  result: "Won"  },
+            { player: "Jeremy", team: "Hamilton",      odds: "1/4",   result: "Won"  }
+          ]
+        },
+        {
+          week: 9, date: "26-Sep", month: "Sep",
+          picks: [
+            { player: "Phil",   team: "Spain",         odds: "11/4",  result: "Won"  },
+            { player: "Craig",  team: "Bristol Rovers",odds: "8/13",  result: "Won"  },
+            { player: "Johnny", team: "Iceland",       odds: "1/4",   result: "Lost" },
+            { player: "Paul",   team: "Croatia",       odds: "11/10", result: "Won"  },
+            { player: "Mark",   team: "York",          odds: "8/15",  result: "Won"  },
+            { player: "Jeremy", team: "USA",           odds: "4/9",   result: "Won"  }
+          ]
+        },
+        {
+          week: 10, date: "3-Oct", month: "Oct",
+          picks: [
+            { player: "Phil",   team: "England",       odds: "21/10", result: "Lost" },
+            { player: "Craig",  team: "Raith",         odds: "1/2",   result: "Won"  },
+            { player: "Johnny", team: "Partick",       odds: "3/10",  result: "Won"  },
+            { player: "Paul",   team: "Germany",       odds: "5/6",   result: "Lost" },
+            { player: "Mark",   team: "Livingston",    odds: "1/2",   result: "Lost" },
+            { player: "Jeremy", team: "Scotland",      odds: "4/7",   result: "Won"  }
+          ]
+        },
+        {
+          week: 11, date: "10-Oct", month: "Oct",
+          picks: [
+            { player: "Phil",   team: "Aston Villa",   odds: "9/20",  result: "Won"  },
+            { player: "Craig",  team: "Leicester",     odds: "8/15",  result: "Lost" },
+            { player: "Johnny", team: "Hearts",        odds: "4/9",   result: "Won"  },
+            { player: "Paul",   team: "Falkirk",       odds: "13/5",  result: "Lost" },
+            { player: "Mark",   team: "Stockport",     odds: "4/11",  result: "Won"  },
+            { player: "Jeremy", team: "Chelsea",       odds: "3/4",   result: "Won"  }
+          ]
+        },
+        {
+          week: 12, date: "17-Oct", month: "Oct",
+          picks: [
+            { player: "Phil",   team: "Liverpool",     odds: "9/5",   result: "Won"  },
+            { player: "Craig",  team: "Southampton",   odds: "4/9",   result: "Lost" },
+            { player: "Johnny", team: "Aberdeen",      odds: "3/4",   result: "Won"  },
+            { player: "Paul",   team: "Inverness",     odds: "12/25", result: "Won"  },
+            { player: "Mark",   team: "Wrexham",       odds: "8/15",  result: "Won"  },
+            { player: "Jeremy", team: "Hibs",          odds: "4/6",   result: "Lost" }
+          ]
+        },
+        {
+          week: 13, date: "24-Oct", month: "Oct",
+          picks: [
+            { player: "Phil",   team: "Chelsea",       odds: "4/9",   result: "Lost" },
+            { player: "Craig",  team: "Spartans",      odds: "4/7",   result: "Won"  },
+            { player: "Johnny", team: "Arsenal",       odds: "2/5",   result: "Won"  },
+            { player: "Paul",   team: "Livingston",    odds: "3/10",  result: "Won"  },
+            { player: "Mark",   team: "Bristol Rovers",odds: "4/6",   result: "Lost" },
+            { player: "Jeremy", team: "West Ham",      odds: "9/20",  result: "Won"  }
+          ]
+        },
+        {
+          week: 14, date: "31-Oct", month: "Oct",
+          picks: [
+            { player: "Phil",   team: "Bayern",        odds: "1",     result: "Lost" },
+            { player: "Craig",  team: "Man City",      odds: "1/14",  result: "Lost" },
+            { player: "Johnny", team: "Huns",          odds: "4/11",  result: "Won"  },
+            { player: "Paul",   team: null,            odds: null,    result: null   },
+            { player: "Mark",   team: "Swansea",       odds: "2/9",   result: "Won"  },
+            { player: "Jeremy", team: "Aston Villa",   odds: "21/20", result: "Lost" }
+          ]
+        },
+        {
+          week: 15, date: "7-Nov", month: "Nov",
+          picks: [
+            { player: "Phil",   team: "Huddersfield",  odds: "3/10",  result: "Lost" },
+            { player: "Craig",  team: "Southampton",   odds: "8/15",  result: "Lost" },
+            { player: "Johnny", team: "Dundee Utd",    odds: "1",     result: "Lost" },
+            { player: "Paul",   team: "Partick",       odds: "1/3",   result: "Won"  },
+            { player: "Mark",   team: "QPR",           odds: "8/13",  result: "Won"  },
+            { player: "Jeremy", team: "Aberdeen",      odds: "6/10",  result: "Lost" }
+          ]
+        },
+        {
+          week: 16, date: "14-Nov", month: "Nov",
+          picks: [
+            { player: "Phil",   team: "Sweden",        odds: "4/11",  result: "Won"  },
+            { player: "Craig",  team: "Fleetwood Town",odds: "10/11", result: "Won"  },
+            { player: "Johnny", team: "Partick",       odds: "4/6",   result: "Won"  },
+            { player: "Paul",   team: "Stenhousemuir", odds: "8/11",  result: "Won"  },
+            { player: "Mark",   team: "Airdrie",       odds: "8/13",  result: "Won"  },
+            { player: "Jeremy", team: "Austria",       odds: "6/10",  result: "Won"  }
+          ]
+        },
+        {
+          week: 17, date: "21-Nov", month: "Nov",
+          picks: [
+            { player: "Phil",   team: "Chelsea",       odds: "1",     result: "Lost" },
+            { player: "Craig",  team: "Luton",         odds: "4/9",   result: "Won"  },
+            { player: "Johnny", team: "Livingston",    odds: "1/2",   result: "Won"  },
+            { player: "Paul",   team: "Aston Villa",   odds: "8/11",  result: "Lost" },
+            { player: "Mark",   team: "Chesterfield",  odds: "13/20", result: "Won"  },
+            { player: "Jeremy", team: "Bournemouth",   odds: "10/11", result: "Won"  }
+          ]
+        },
+        {
+          week: 18, date: "28-Nov", month: "Nov",
+          picks: [
+            { player: "Phil",   team: "Aberdeen",      odds: "4/5",   result: "Won"  },
+            { player: "Craig",  team: "West Brom",     odds: "8/11",  result: "Won"  },
+            { player: "Johnny", team: "Morton",        odds: "3/4",   result: "Won"  },
+            { player: "Paul",   team: "Leeds",         odds: "4/9",   result: "Won"  },
+            { player: "Mark",   team: "Birmingham",    odds: "4/9",   result: "Lost" },
+            { player: "Jeremy", team: "Man Utd",       odds: "5/4",   result: "Lost" }
+          ]
+        },
+        {
+          week: 19, date: "5-Dec", month: "Dec",
+          picks: [
+            { player: "Phil",   team: "Aston Villa",   odds: "4/7",   result: "Lost" },
+            { player: "Craig",  team: "Chesterfield",  odds: "4/11",  result: "Won"  },
+            { player: "Johnny", team: "Leeds",         odds: "4/11",  result: "Won"  },
+            { player: "Paul",   team: "Partick",       odds: "21/20", result: "Lost" },
+            { player: "Mark",   team: "Wolves",        odds: "8/11",  result: "Won"  },
+            { player: "Jeremy", team: "Hearts",        odds: "8/13",  result: "Won"  }
+          ]
+        }
+      ]
+    };
+
+    // =========================================================================
+    // HELPERS & METRICS COMPUTATION
+    // =========================================================================
+    function parseOdds(val) {
+      if (val === null || val === undefined || val === "") return null;
+      const s = String(val).trim();
+      if (s.includes("/")) {
+        const [n, d] = s.split("/").map(Number);
+        return n / d;
+      }
+      return parseFloat(s);
+    }
+
+    function computeStats(maxWeek = LEAGUE_DATA.weeks.length) {
+      const playerMap = {};
+      LEAGUE_DATA.players.forEach(p => {
+        playerMap[p.name] = {
+          name: p.name,
+          color: p.color,
+          played: 0,
+          w: 0,
+          l: 0,
+          net: 0,
+          winOddsSum: 0,
+          totalOddsSum: 0,
+          history: [0],
+          form: []
+        };
+      });
+
+      const activeWeeks = LEAGUE_DATA.weeks.filter(w => w.week <= maxWeek);
+      activeWeeks.forEach(wk => {
+        LEAGUE_DATA.players.forEach(p => {
+          const st = playerMap[p.name];
+          const pick = wk.picks.find(x => x.player === p.name);
+          if (!pick || !pick.result) {
+            st.history.push(st.net);
+            return;
+          }
+          const dec = parseOdds(pick.odds);
+          st.played += 1;
+          st.totalOddsSum += dec;
+          if (pick.result === "Won") {
+            st.w += 1;
+            st.net += 1;
+            st.winOddsSum += dec;
+            st.form.push("W");
+          } else {
+            st.l += 1;
+            st.net -= 1;
+            st.form.push("L");
+          }
+          st.history.push(st.net);
+        });
+      });
+
+      return Object.values(playerMap).map(p => ({
+        ...p,
+        winPct: p.played ? (p.w / p.played) * 100 : 0,
+        avgOdds: p.played ? p.totalOddsSum / p.played : 0
+      }));
+    }
+
+    let currentSort = { key: "net", dir: "desc" };
+    let visiblePlayers = new Set(LEAGUE_DATA.players.map(p => p.name));
+    let currentSliderWeek = LEAGUE_DATA.weeks.length;
+    let chartInstance = null;
+    let playInterval = null;
+    let selectedMonth = "ALL";
+    let selectedWeekFilter = "ALL";
+
+    // =========================================================================
+    // RENDER KPIs
+    // =========================================================================
+    function renderKPIs() {
+      const stats = computeStats().sort((a, b) => b.net - a.net || b.winOddsSum - a.winOddsSum);
+      const leader = stats[0];
+
+      let biggestWin = { oddsVal: 0, text: "-", sub: "" };
+      const clubCounts = {};
+
+      LEAGUE_DATA.weeks.forEach(wk => {
+        wk.picks.forEach(pk => {
+          if (!pk.result || !pk.team) return;
+          const val = parseOdds(pk.odds);
+          if (pk.result === "Won" && val > biggestWin.oddsVal) {
+            biggestWin = {
+              oddsVal: val,
+              text: `${pk.team} (${pk.odds})`,
+              sub: `${pk.player} · ${wk.date}`
+            };
+          }
+          if (!clubCounts[pk.team]) clubCounts[pk.team] = { w: 0, l: 0, net: 0, picks: 0 };
+          clubCounts[pk.team].picks += 1;
+          if (pk.result === "Won") { clubCounts[pk.team].w += 1; clubCounts[pk.team].net += 1; }
+          else { clubCounts[pk.team].l += 1; clubCounts[pk.team].net -= 1; }
+        });
+      });
+
+      const sortedClubs = Object.entries(clubCounts).sort((a, b) => b[1].net - a[1].net || b[1].picks - a[1].picks);
+      const topClub = sortedClubs[0];
+      const worstClub = [...sortedClubs].sort((a, b) => a[1].net - b[1].net || b[1].picks - a[1].picks)[0];
+
+      const kpis = [
+        {
+          label: "League Leader",
+          value: `${leader.name} (+${leader.net})`,
+          sub: `${leader.w}W-${leader.l}L · ${leader.winOddsSum.toFixed(2)} Win Odds`,
+          accent: "text-emerald-400"
+        },
+        {
+          label: "Biggest Priced Winner",
+          value: biggestWin.text,
+          sub: biggestWin.sub,
+          accent: "text-amber-400"
+        },
+        {
+          label: "Top Cash Cow",
+          value: `${topClub[0]} (${topClub[1].w}/${topClub[1].picks})`,
+          sub: `+${topClub[1].net} Net · Unbeaten`,
+          accent: "text-sky-400"
+        },
+        {
+          label: "Biggest Bogey Club",
+          value: `${worstClub[0]} (${worstClub[1].w}/${worstClub[1].picks})`,
+          sub: `${worstClub[1].net} Net across group`,
+          accent: "text-rose-400"
+        }
+      ];
+
+      document.getElementById("kpi-strip").innerHTML = kpis.map(k => `
+        <div class="glass-card rounded-xl p-4">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">${k.label}</div>
+          <div class="text-base sm:text-lg font-extrabold ${k.accent} mt-1 truncate">${k.value}</div>
+          <div class="text-xs text-slate-400 mt-0.5 truncate">${k.sub}</div>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // RENDER STANDINGS TABLE
+    // =========================================================================
+    function sortStandings(key) {
+      if (currentSort.key === key) {
+        currentSort.dir = currentSort.dir === "desc" ? "asc" : "desc";
+      } else {
+        currentSort.key = key;
+        currentSort.dir = key === "name" ? "asc" : "desc";
+      }
+      renderStandingsTable();
+    }
+
+    function renderStandingsTable() {
+      const stats = computeStats();
+      const mult = currentSort.dir === "desc" ? -1 : 1;
+
+      stats.sort((a, b) => {
+        if (currentSort.key === "name") return a.name.localeCompare(b.name) * mult;
+        const diff = (a[currentSort.key] - b[currentSort.key]) * mult;
+        if (diff !== 0) return diff;
+        return b.winOddsSum - a.winOddsSum;
+      });
+
+      const medals = ["🥇", "🥈", "🥉"];
+      document.getElementById("standings-tbody").innerHTML = stats.map((p, idx) => {
+        const netBadge = p.net > 0
+          ? `<span class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 font-mono-num font-bold">+${p.net}</span>`
+          : p.net < 0
+            ? `<span class="px-2.5 py-0.5 rounded-md bg-rose-500/15 text-rose-400 font-mono-num font-bold">${p.net}</span>`
+            : `<span class="px-2.5 py-0.5 rounded-md bg-slate-700/60 text-slate-300 font-mono-num font-bold">0</span>`;
+
+        const last5 = p.form.slice(-5).map(r =>
+          r === "W"
+            ? `<span class="w-5 h-5 inline-flex items-center justify-center rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">W</span>`
+            : `<span class="w-5 h-5 inline-flex items-center justify-center rounded text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">L</span>`
+        ).join(" ");
+
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3.5 px-4 font-mono-num text-xs text-slate-400">${medals[idx] || idx + 1}</td>
+            <td class="py-3.5 px-4 font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full" style="background:${p.color}"></span>
+              ${p.name}
+            </td>
+            <td class="py-3.5 px-3 text-center font-mono-num text-slate-300">${p.played}</td>
+            <td class="py-3.5 px-3 text-center font-mono-num text-emerald-400 font-semibold">${p.w}</td>
+            <td class="py-3.5 px-3 text-center font-mono-num text-rose-400">${p.l}</td>
+            <td class="py-3.5 px-3 text-center font-mono-num text-slate-300">${p.winPct.toFixed(1)}%</td>
+            <td class="py-3.5 px-4 text-center">${netBadge}</td>
+            <td class="py-3.5 px-4 text-right font-mono-num text-slate-200 font-semibold">${p.winOddsSum.toFixed(2)}</td>
+            <td class="py-3.5 px-4 text-right font-mono-num text-slate-400">${p.avgOdds.toFixed(2)}</td>
+            <td class="py-3.5 px-4 text-right hidden md:table-cell space-x-0.5">${last5}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // PROGRESSION CHART & TIMELINE SCRUBBER
+    // =========================================================================
+    function renderPlayerToggles() {
+      document.getElementById("player-toggles").innerHTML = LEAGUE_DATA.players.map(p => {
+        const active = visiblePlayers.has(p.name);
+        return `
+          <button onclick="togglePlayer('${p.name}')"
+            class="px-2.5 py-1 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 ${
+              active ? "bg-slate-800 text-white border-slate-600" : "bg-slate-900/40 text-slate-500 border-slate-800"
+            }">
+            <span class="w-2 h-2 rounded-full" style="background:${active ? p.color : "#475569"}"></span>
+            ${p.name}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function togglePlayer(name) {
+      if (visiblePlayers.has(name) && visiblePlayers.size > 1) {
+        visiblePlayers.delete(name);
+      } else {
+        visiblePlayers.add(name);
+      }
+      renderPlayerToggles();
+      updateChart();
+    }
+
+    function onSliderChange(val) {
+      currentSliderWeek = Number(val);
+      const wkObj = LEAGUE_DATA.weeks.find(w => w.week === currentSliderWeek);
+      document.getElementById("slider-label").textContent = `Wk ${currentSliderWeek} (${wkObj ? wkObj.date : ""})`;
+      updateChart();
+    }
+
+    function togglePlay() {
+      const btn = document.getElementById("play-btn");
+      if (playInterval) {
+        clearInterval(playInterval);
+        playInterval = null;
+        btn.textContent = "▶ Replay";
+        return;
+      }
+      let step = 1;
+      btn.textContent = "⏸ Pause";
+      document.getElementById("week-slider").value = step;
+      onSliderChange(step);
+      playInterval = setInterval(() => {
+        step++;
+        if (step > LEAGUE_DATA.weeks.length) {
+          clearInterval(playInterval);
+          playInterval = null;
+          btn.textContent = "▶ Replay";
+          return;
+        }
+        document.getElementById("week-slider").value = step;
+        onSliderChange(step);
+      }, 450);
+    }
+
+    function updateChart() {
+      const stats = computeStats();
+      const labels = ["Pre", ...LEAGUE_DATA.weeks.slice(0, currentSliderWeek).map(w => w.date)];
+
+      const datasets = stats
+        .filter(p => visiblePlayers.has(p.name))
+        .map(p => ({
+          label: p.name,
+          data: p.history.slice(0, currentSliderWeek + 1),
+          borderColor: p.color,
+          backgroundColor: p.color,
+          borderWidth: 2.5,
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          tension: 0.22
+        }));
+
+      const ctx = document.getElementById("progressionChart").getContext("2d");
+      if (chartInstance) chartInstance.destroy();
+
+      chartInstance = new Chart(ctx, {
+        type: "line",
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#0f172a",
+              borderColor: "#334155",
+              borderWidth: 1,
+              titleColor: "#f8fafc",
+              bodyColor: "#cbd5e1"
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: "rgba(51, 65, 85, 0.25)" },
+              ticks: { color: "#94a3b8", font: { size: 11 } }
+            },
+            y: {
+              grid: {
+                color: ctx => ctx.tick.value === 0 ? "rgba(148, 163, 184, 0.5)" : "rgba(51, 65, 85, 0.25)",
+                lineWidth: ctx => ctx.tick.value === 0 ? 1.5 : 1
+              },
+              ticks: {
+                color: "#94a3b8",
+                stepSize: 1,
+                callback: v => (v > 0 ? `+${v}` : v)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // WEEKLY RESULTS ARCHIVE
+    // =========================================================================
+    function populateWeekSelect() {
+      const sel = document.getElementById("week-select");
+      LEAGUE_DATA.weeks.slice().reverse().forEach(w => {
+        const opt = document.createElement("option");
+        opt.value = w.week;
+        opt.textContent = `Week ${w.week} — ${w.date}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function setMonthFilter(m) {
+      selectedMonth = m;
+      selectedWeekFilter = "ALL";
+      document.getElementById("week-select").value = "ALL";
+      document.querySelectorAll(".month-btn").forEach(btn => {
+        if (btn.dataset.month === m) {
+          btn.className = "month-btn px-2.5 py-1 rounded-md bg-emerald-500 text-slate-950 font-bold";
+        } else {
+          btn.className = "month-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white";
+        }
+      });
+      renderWeeklyCards();
+    }
+
+    function selectWeek(val) {
+      selectedWeekFilter = val;
+      renderWeeklyCards();
+    }
+
+    function renderWeeklyCards() {
+      let weeks = LEAGUE_DATA.weeks.slice().reverse();
+      if (selectedWeekFilter !== "ALL") {
+        weeks = weeks.filter(w => w.week === Number(selectedWeekFilter));
+      } else if (selectedMonth !== "ALL") {
+        weeks = weeks.filter(w => w.month === selectedMonth);
+      }
+
+      document.getElementById("weekly-cards-container").innerHTML = weeks.map(w => {
+        const activePicks = w.picks.filter(p => p.result);
+        const wins = activePicks.filter(p => p.result === "Won").length;
+        const sweepBadge = wins === activePicks.length
+          ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-bold">🔥 CLEAN SWEEP</span>`
+          : `<span class="text-xs font-mono-num text-slate-400">${wins}/${activePicks.length} Won</span>`;
+
+        const rows = w.picks.map(pk => {
+          if (!pk.result) {
+            return `
+              <div class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-slate-900/40 text-xs text-slate-500">
+                <span class="font-semibold">${pk.player}</span>
+                <span class="italic">No pick logged</span>
+                <span>—</span>
+              </div>
+            `;
+          }
+          const isWon = pk.result === "Won";
+          return `
+            <div class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-slate-900/60 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-bold text-slate-200 w-14 shrink-0">${pk.player}</span>
+                <span class="text-slate-300 truncate">${pk.team}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-mono-num text-slate-400">${pk.odds}</span>
+                <span class="px-2 py-0.5 rounded font-bold text-[10px] ${
+                  isWon ? "bg-emerald-500/20 text-emerald-400" : "bg-rose-500/20 text-rose-400"
+                }">${pk.result.toUpperCase()}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-emerald-400 font-mono-num text-xs font-bold">WK ${w.week}</span>
+                <h3 class="font-bold text-white text-sm">${w.date} 2026</h3>
+              </div>
+              ${sweepBadge}
+            </div>
+            <div class="space-y-1.5">${rows}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // CLUB & ODDS ANALYTICS
+    // =========================================================================
+    function renderOddsBrackets() {
+      const brackets = [
+        { label: "Heavy Odds-On (< 0.50)", min: 0, max: 0.499, w: 0, l: 0 },
+        { label: "Favourites (0.50 – 0.79)", min: 0.50, max: 0.799, w: 0, l: 0 },
+        { label: "Near Evens (0.80 – 1.09)", min: 0.80, max: 1.099, w: 0, l: 0 },
+        { label: "Outsiders (1.10+)", min: 1.10, max: 999, w: 0, l: 0 }
+      ];
+
+      LEAGUE_DATA.weeks.forEach(w => {
+        w.picks.forEach(pk => {
+          if (!pk.result) return;
+          const v = parseOdds(pk.odds);
+          const b = brackets.find(x => v >= x.min && v <= x.max);
+          if (b) {
+            if (pk.result === "Won") b.w++;
+            else b.l++;
+          }
+        });
+      });
+
+      document.getElementById("odds-brackets-grid").innerHTML = brackets.map(b => {
+        const tot = b.w + b.l;
+        const pct = tot ? ((b.w / tot) * 100).toFixed(1) : "0.0";
+        const net = b.w - b.l;
+        return `
+          <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs font-semibold text-slate-400">${b.label}</div>
+            <div class="flex items-baseline justify-between mt-2">
+              <span class="text-xl font-extrabold text-white font-mono-num">${pct}%</span>
+              <span class="text-xs font-mono-num font-bold ${net >= 0 ? "text-emerald-400" : "text-rose-400"}">
+                ${net >= 0 ? "+" + net : net} Net
+              </span>
+            </div>
+            <div class="text-xs text-slate-400 mt-1">${b.w} Won · ${b.l} Lost (${tot} picks)</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderClubTable() {
+      const query = document.getElementById("club-search").value.trim().toLowerCase();
+      const multiOnly = document.getElementById("multi-pick-only").checked;
+      const clubs = {};
+
+      LEAGUE_DATA.weeks.forEach(w => {
+        w.picks.forEach(pk => {
+          if (!pk.team || !pk.result) return;
+          if (!clubs[pk.team]) clubs[pk.team] = { team: pk.team, picks: 0, w: 0, l: 0, net: 0, history: [] };
+          clubs[pk.team].picks++;
+          if (pk.result === "Won") { clubs[pk.team].w++; clubs[pk.team].net++; }
+          else { clubs[pk.team].l++; clubs[pk.team].net--; }
+          clubs[pk.team].history.push(`${pk.player} (${pk.result[0]})`);
+        });
+      });
+
+      let list = Object.values(clubs).sort((a, b) => b.net - a.net || b.picks - a.picks || a.team.localeCompare(b.team));
+      if (multiOnly) list = list.filter(c => c.picks >= 2);
+      if (query) {
+        list = list.filter(c =>
+          c.team.toLowerCase().includes(query) ||
+          c.history.some(h => h.toLowerCase().includes(query))
+        );
+      }
+
+      document.getElementById("clubs-tbody").innerHTML = list.map(c => {
+        const pct = ((c.w / c.picks) * 100).toFixed(0);
+        const netHtml = c.net > 0
+          ? `<span class="text-emerald-400 font-bold font-mono-num">+${c.net}</span>`
+          : c.net < 0
+            ? `<span class="text-rose-400 font-bold font-mono-num">${c.net}</span>`
+            : `<span class="text-slate-400 font-mono-num">0</span>`;
+
+        const tags = c.history.map(h => {
+          const isW = h.endsWith("(W)");
+          return `<span class="inline-block px-2 py-0.5 rounded text-[11px] mr-1 mb-1 ${
+            isW ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"
+          }">${h}</span>`;
+        }).join("");
+
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="py-3 px-4 font-bold text-white">${c.team}</td>
+            <td class="py-3 px-3 text-center font-mono-num text-slate-300">${c.picks}</td>
+            <td class="py-3 px-3 text-center font-mono-num text-emerald-400">${c.w}</td>
+            <td class="py-3 px-3 text-center font-mono-num text-rose-400">${c.l}</td>
+            <td class="py-3 px-3 text-center font-mono-num text-slate-300">${pct}%</td>
+            <td class="py-3 px-3 text-center">${netHtml}</td>
+            <td class="py-3 px-4">${tags}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // TAB SWITCHING & INIT
+    // =========================================================================
+    function switchTab(tab) {
+      ["standings", "weekly", "trends"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`tab-btn-${t}`).className =
+          t === tab
+            ? "tab-active px-4 py-2 rounded-lg text-sm transition whitespace-nowrap"
+            : "tab-inactive px-4 py-2 rounded-lg text-sm font-medium transition whitespace-nowrap";
+      });
+    }
+
+    renderKPIs();
+    renderStandingsTable();
+    renderPlayerToggles();
+    updateChart();
+    populateWeekSelect();
+    renderWeeklyCards();
+    renderOddsBrackets();
+    renderClubTable();
+  </script>
+</body>
+</html>
