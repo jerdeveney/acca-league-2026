@@ -70,7 +70,7 @@
 
       <div class="flex items-center gap-2 text-xs">
         <span class="px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/70 text-slate-300 font-medium">
-          Updated: <strong class="text-emerald-400">Week 19 (5 Dec)</strong>
+          Updated: <strong class="text-emerald-400">Week 20 (12 Dec)</strong>
         </span>
       </div>
     </div>
@@ -109,7 +109,7 @@
             <p class="text-xs text-slate-400">Ranked by Net Score (+1 Win / -1 Loss), then Winner Odds Sum. Click headers to sort.</p>
           </div>
           <div class="text-xs text-slate-400">
-            19 Rounds Logged · <span class="text-slate-300">Paul skipped Wk 14</span>
+            20 Rounds Logged · <span class="text-slate-300">Paul skipped Wk 14</span>
           </div>
         </div>
         <div class="overflow-x-auto">
@@ -140,7 +140,7 @@
       <div class="glass-card rounded-2xl p-5 shadow-xl space-y-4">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">Season Net Progression (Pre-Season → Week 19)</h2>
+            <h2 class="text-base sm:text-lg font-bold text-white">Season Net Progression (Pre-Season → Week 20)</h2>
             <p class="text-xs text-slate-400">Click player badges to isolate trajectories or scrub the timeline slider.</p>
           </div>
           <div id="player-toggles" class="flex flex-wrap gap-1.5"></div>
@@ -151,8 +151,8 @@
           <button id="play-btn" onclick="togglePlay()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 text-xs font-bold transition">
             ▶ Replay
           </button>
-          <input id="week-slider" type="range" min="0" max="19" value="19" oninput="onSliderChange(this.value)" class="w-full accent-emerald-500 cursor-pointer" />
-          <span id="slider-label" class="text-xs font-mono-num text-slate-300 whitespace-nowrap w-28 text-right">Wk 19 (5-Dec)</span>
+          <input id="week-slider" type="range" min="0" max="20" value="20" oninput="onSliderChange(this.value)" class="w-full accent-emerald-500 cursor-pointer" />
+          <span id="slider-label" class="text-xs font-mono-num text-slate-300 whitespace-nowrap w-28 text-right">Wk 20 (12-Dec)</span>
         </div>
 
         <div class="h-72 sm:h-80 w-full">
@@ -183,7 +183,7 @@
             <p class="text-xs text-slate-400">Combined fractional profit odds if all picks landed vs. the winning legs parlay.</p>
           </div>
           <select id="parlay-filter" onchange="renderParlayView()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:border-emerald-500">
-            <option value="ALL">All 19 Weeks</option>
+            <option value="ALL">All 20 Weeks</option>
             <option value="LANDED">Full ACCA Landed (6/6)</option>
             <option value="NEARMISS">1-Leg Heartbreaks (5/6)</option>
             <option value="BIGWINNERS">Winners Parlay 8/1+</option>
@@ -529,6 +529,17 @@
             { player: "Mark",   team: "Wolves",        odds: "8/11",  result: "Won"  },
             { player: "Jeremy", team: "Hearts",        odds: "8/13",  result: "Won"  }
           ]
+        },
+        {
+          week: 20, date: "12-Dec", month: "Dec",
+          picks: [
+            { player: "Phil",   team: "Liverpool",     odds: "19/20", result: "Lost" },
+            { player: "Craig",  team: "Bradford",      odds: "2/5",   result: "Won"  },
+            { player: "Johnny", team: "Dundee Utd",    odds: "8/13",  result: "Lost" },
+            { player: "Paul",   team: "Hearts",        odds: "1/2",   result: "Won"  },
+            { player: "Mark",   team: "Wolves",        odds: "2/5",   result: "Lost" },
+            { player: "Jeremy", team: "Inverness",     odds: "1/4",   result: "Won"  }
+          ]
         }
       ]
     };
@@ -626,7 +637,6 @@
       });
 
       return Object.values(playerMap).map(p => {
-        // Compute current streak & best win streak
         let curType = p.form.length ? p.form[p.form.length - 1] : "-";
         let curLen = 0;
         for (let i = p.form.length - 1; i >= 0; i--) {
@@ -1194,7 +1204,6 @@
 
     function setSplitPlayer(name) {
       selectedSplitPlayer = name;
-      // Automatically uncheck 2+ picks when viewing an individual player so all their clubs show
       if (name !== "ALL") {
         document.getElementById("multi-pick-only").checked = false;
       } else {
@@ -1209,7 +1218,6 @@
       document.getElementById("odds-section-title").textContent = `Odds Sweet-Spot Breakdown — ${labelSuffix}`;
       document.getElementById("club-section-title").textContent = `Club & Nation Record — ${labelSuffix}`;
 
-      // 1. Competition Splits
       const comps = {
         "Scottish":      { label: "Scottish Football", w: 0, l: 0 },
         "English":       { label: "English Football",  w: 0, l: 0 },
@@ -1217,7 +1225,6 @@
         "European":      { label: "European Clubs",    w: 0, l: 0 }
       };
 
-      // 2. Odds Brackets
       const brackets = [
         { label: "Heavy Odds-On (< 0.50)", min: 0, max: 0.499, w: 0, l: 0 },
         { label: "Favourites (0.50 – 0.79)", min: 0.50, max: 0.799, w: 0, l: 0 },
