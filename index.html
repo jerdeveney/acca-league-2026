@@ -70,7 +70,7 @@
 
       <div class="flex items-center gap-2 text-xs">
         <span class="px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/70 text-slate-300 font-medium">
-          Updated: <strong class="text-emerald-400">Week 20 (12 Dec)</strong>
+          Updated: <strong class="text-emerald-400">Week 21 (19 Dec)</strong>
         </span>
       </div>
     </div>
@@ -109,7 +109,7 @@
             <p class="text-xs text-slate-400">Ranked by Net Score (+1 Win / -1 Loss), then Winner Odds Sum. Click headers to sort.</p>
           </div>
           <div class="text-xs text-slate-400">
-            20 Rounds Logged · <span class="text-slate-300">Paul skipped Wk 14</span>
+            21 Rounds Logged · <span class="text-slate-300">Paul skipped Wk 14 & 21</span>
           </div>
         </div>
         <div class="overflow-x-auto">
@@ -140,7 +140,7 @@
       <div class="glass-card rounded-2xl p-5 shadow-xl space-y-4">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">Season Net Progression (Pre-Season → Week 20)</h2>
+            <h2 class="text-base sm:text-lg font-bold text-white">Season Net Progression (Pre-Season → Week 21)</h2>
             <p class="text-xs text-slate-400">Click player badges to isolate trajectories or scrub the timeline slider.</p>
           </div>
           <div id="player-toggles" class="flex flex-wrap gap-1.5"></div>
@@ -151,8 +151,8 @@
           <button id="play-btn" onclick="togglePlay()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 text-xs font-bold transition">
             ▶ Replay
           </button>
-          <input id="week-slider" type="range" min="0" max="20" value="20" oninput="onSliderChange(this.value)" class="w-full accent-emerald-500 cursor-pointer" />
-          <span id="slider-label" class="text-xs font-mono-num text-slate-300 whitespace-nowrap w-28 text-right">Wk 20 (12-Dec)</span>
+          <input id="week-slider" type="range" min="0" max="21" value="21" oninput="onSliderChange(this.value)" class="w-full accent-emerald-500 cursor-pointer" />
+          <span id="slider-label" class="text-xs font-mono-num text-slate-300 whitespace-nowrap w-28 text-right">Wk 21 (19-Dec)</span>
         </div>
 
         <div class="h-72 sm:h-80 w-full">
@@ -183,8 +183,8 @@
             <p class="text-xs text-slate-400">Combined fractional profit odds if all picks landed vs. the winning legs parlay.</p>
           </div>
           <select id="parlay-filter" onchange="renderParlayView()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:border-emerald-500">
-            <option value="ALL">All 20 Weeks</option>
-            <option value="LANDED">Full ACCA Landed (6/6)</option>
+            <option value="ALL">All 21 Weeks</option>
+            <option value="LANDED">Full ACCA Landed</option>
             <option value="NEARMISS">1-Leg Heartbreaks (5/6)</option>
             <option value="BIGWINNERS">Winners Parlay 8/1+</option>
           </select>
@@ -539,6 +539,17 @@
             { player: "Paul",   team: "Hearts",        odds: "1/2",   result: "Won"  },
             { player: "Mark",   team: "Wolves",        odds: "2/5",   result: "Lost" },
             { player: "Jeremy", team: "Inverness",     odds: "1/4",   result: "Won"  }
+          ]
+        },
+        {
+          week: 21, date: "19-Dec", month: "Dec",
+          picks: [
+            { player: "Phil",   team: "Middlesborough",odds: "4/9",   result: "Won"  },
+            { player: "Craig",  team: "Port Vale",     odds: "8/13",  result: "Won"  },
+            { player: "Johnny", team: "Partick",       odds: "1/2",   result: "Won"  },
+            { player: "Paul",   team: null,            odds: null,    result: null   },
+            { player: "Mark",   team: "Hamilton",      odds: "4/9",   result: "Won"  },
+            { player: "Jeremy", team: "Bournemouth",   odds: "8/13",  result: "Won"  }
           ]
         }
       ]
@@ -990,7 +1001,7 @@
           hitCount: wins.length,
           totalLegs: active.length,
           landed: losses.length === 0,
-          nearMiss: losses.length === 1,
+          nearMiss: active.length === 6 && losses.length === 1,
           fullOdds: fullMult - 1,
           winnersOdds: wins.length ? (winMult - 1) : 0,
           losses
@@ -1006,7 +1017,7 @@
         {
           label: "Full Group ACCAs Landed",
           value: `${landedWeeks.length} / ${parlayRows.length} Weeks`,
-          sub: landedWeeks.length ? `Wk ${landedWeeks[0].week} (${landedWeeks[0].date}) @ ${landedWeeks[0].fullOdds.toFixed(2)}/1` : "None yet",
+          sub: landedWeeks.map(w => `Wk ${w.week} (${w.date})`).join(" · ") || "None yet",
           accent: "text-emerald-400"
         },
         {
